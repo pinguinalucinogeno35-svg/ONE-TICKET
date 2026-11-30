@@ -16,7 +16,7 @@ PWA para uma produtora de festas: venda de ingressos, portaria e controle do bar
 ```
 bilheteria/   Next.js 15 (App Router, JS puro) — ingressos, portaria, cupons, lotes, equipe, resultado
 bar/          Next.js 15 — PDV do bar, estoque, produtos, line-up, painel, resultado
-db/           Migrations SQL 001 a 012 (rodar em ordem) + db/testes (seeds e cenários)
+db/           Migrations SQL 001 a 013 (rodar em ordem) + db/testes (seeds e cenários)
 ```
 
 São **dois sistemas separados, dois deploys, mesmo banco** (Supabase Postgres). Arquivos compartilhados estão duplicados nas duas pastas e devem ficar idênticos: `lib/auth.js`, `lib/errors.js`, `lib/db.js`, `lib/event.js`, `lib/format.js`, `lib/money.js`, `lib/units.js`, `components/{Brand,AdminNav,AreaTag,MeContext,Icon,ThemeToggle,FestaResult}.js`, `app/{entrar,sem-acesso,resultado}/page.js`, `app/api/{login,logout}/route.js`, `app/globals.css`, `app/equipe.css`. O que muda entre os dois fica em `lib/apps.js` (APP, AREA, OTHER, ACCESS, HOME, NAV, RESULT_LINKS, LOGIN_TITLE).
@@ -39,6 +39,7 @@ São **dois sistemas separados, dois deploys, mesmo banco** (Supabase Postgres).
 - **Voltar lote** (migration 012, painel `/painel`, ao lado de "Virar lote"): desfaz a última virada da trilha usando o registro `batch_advanced` do `audit_log`. O lote à venda volta a agendado (vendas dele continuam valendo), o anterior reabre e a sobra que migrou volta. Recusa com reserva em andamento no lote atual, lote anterior esgotado/apagado ou data de virada do anterior já vencida. Dá para voltar mais de uma vez (desfaz viradas em sequência).
 - **Lounge** (aba Lotes e preços, trilha `lounge`): fica à venda junto com os lotes, sem virada por data, e só fecha quando esgota a quantidade (reabre se uma reserva expirar). Não tem botão "Virar lote". Na página do evento aparece por último, com os lugares que restam.
 - **Resultado da festa** (`/resultado`, só produtor, nos dois sistemas): `api_festa_result` soma ingressos pagos + bar do mesmo evento.
+- **Arrecadado** (migration 013): painel e resultado somam só pedidos `paid` pagos de verdade (Pix ou cartão). Pendente, expirado, cancelado, estorno e cortesia não entram em receita bruta, descontos nem arrecadado.
 - **QR do ingresso**: assinado com Ed25519 (`TICKET_PRIVATE_KEY` / `TICKET_PUBLIC_KEY`), conferido offline na portaria.
 - **Offline**: PDV e portaria guardam fila em localStorage (com fallback em memória) e sincronizam de forma idempotente (`client_sale_id`, `client_scan_id`). Service worker em `public/sw.js`.
 
@@ -70,7 +71,7 @@ Migração nova vai para o Supabase **antes** do merge, senão o código novo so
 
 ## Banco
 
-Supabase. Migrations em `db/001` a `db/012`. Para mudanças, crie `db/013_...sql` e aplique (Supabase SQL editor, CLI ou MCP). Evite `DELETE` em massa (deu timeout antes); prefira soft delete (ex.: `lineup.removed`).
+Supabase. Migrations em `db/001` a `db/013`. Para mudanças, crie `db/014_...sql` e aplique (Supabase SQL editor, CLI ou MCP). Evite `DELETE` em massa (deu timeout antes); prefira soft delete (ex.: `lineup.removed`).
 
 ## Pendências e riscos conhecidos
 
@@ -96,3 +97,4 @@ Supabase. Migrations em `db/001` a `db/012`. Para mudanças, crie `db/013_...sql
 9. Lounge na aba de lotes e apagar lote criado por engano (009).
 11. Apagar lote mesmo com vendas, mantendo os ingressos válidos (011; a 010 é a do lote sem meia-entrada).
 12. Voltar lote virado sem querer (012).
+13. Arrecadado e financeiro do painel só com pedidos pagos, sem cortesias na receita bruta (013).
