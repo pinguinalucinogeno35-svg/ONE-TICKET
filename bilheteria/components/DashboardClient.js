@@ -84,7 +84,7 @@ export default function DashboardClient({ data }) {
 
       <section className="kpis">
         <div className="card kpi"><span className="eyebrow">Ingressos vendidos</span><b>{e.seats_sold}</b><span className="tiny muted">de {e.capacity} de capacidade</span></div>
-        <div className="card kpi"><span className="eyebrow">Arrecadado</span><b className="accent">{brl(s.collected_cents)}</b><span className="tiny muted">ticket médio {brl(avg)}</span></div>
+        <div className="card kpi"><span className="eyebrow">Arrecadado</span><b className="accent">{brl(s.collected_cents)}</b><span className="tiny muted">só pedidos pagos · ticket médio {brl(avg)}</span></div>
         <div className="card kpi"><span className="eyebrow">Reservas em aberto</span><b>{e.seats_reserved}</b><span className="tiny muted">aguardando pagamento</span></div>
         <div className="card kpi"><span className="eyebrow">Entradas na portaria</span><b>{checkins.accepted}</b><span className="tiny muted">{checkins.duplicate} tentativas duplicadas</span></div>
       </section>
@@ -151,11 +151,12 @@ export default function DashboardClient({ data }) {
         <section className="card">
           <p className="display" style={{ fontSize: 24 }}>Financeiro do evento</p>
           <div className="mt-16">
-            <div className="summary-line"><span>Receita bruta de ingressos</span><span>{brl(s.gross_cents)}</span></div>
+            <div className="summary-line"><span>Receita bruta (pedidos pagos)</span><span>{brl(s.gross_cents)}</span></div>
             <div className="summary-line"><span>Descontos de cupons</span><span>−{brl(s.discount_cents)}</span></div>
             <div className="summary-line"><span>Taxa de serviço</span><span>{brl(s.fee_cents)}</span></div>
             <div className="summary-line total"><span>Arrecadado</span><span className="accent">{brl(s.collected_cents)}</span></div>
           </div>
+          <p className="tiny muted mt-8">Só entra dinheiro de pedido pago (Pix ou cartão). Reservas em aberto, expirados, cancelados, estornos e cortesias ficam de fora.</p>
           <p className="eyebrow mt-24">Vendas por tipo</p>
           <div className="mt-8">
             {['inteira', 'meia', 'casadinha'].map((v) => (
